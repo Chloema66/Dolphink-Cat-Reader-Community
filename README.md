@@ -1,12 +1,26 @@
 # 小猫背词机 · Dolphink Cat Reader
 
-![三方阅读、AI 对话、AI 录音、电子书和德语背词](cats.svg)
+![三方阅读、AI 对话、AI 录音、电子书和单词卡](cats.svg)
 
-在墨水屏上先看德语，想一想，再按拨轮看答案。已经认识的词，向下拨一下就能继续。词卡和复习记录都在本地，背词不用云端 AI。
+**用墨水屏背你正在学的语言。** 德语只是示例，你也可以用英语、法语、日语等语言制作词卡，释义和例句翻译也可以用你熟悉的语言。
+
+先看单词，想一想，再按拨轮看答案。已经认识的词，向下拨就能继续。词卡和复习记录都在本地，背词不用云端 AI。
 
 **非官方开发预览** · Waveshare ESP32-S3-ePaper-3.97 竖屏 Dolphink Reader · [下载固件与版本说明](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/releases) · [反馈问题](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/issues)
 
-## 试背第一张
+## 可以用自己的词表吗？
+
+可以。**当前版本需要把词表编译进固件，暂不支持直接向阅读器上传词表。** [下载的预览版](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/releases)内置 12 张德语示例卡，界面为中文，首页入口仍叫「德语背词」。
+
+| 示例语言 | 正面 | 翻译 | 搭配 |
+| --- | --- | --- | --- |
+| 英语 | the deadline | 截止日期 | meet a deadline |
+| 法语 | la réunion | 会议 | reporter une réunion |
+| 日语 | 確認する | 确认 | 予定を確認する |
+
+[多语种词表模板](examples/multilingual.tsv)包含完整六列和双语例句。可以用不同单元区分语言。实际能显示哪些字符取决于设备字体，建议先用几张卡测试特殊字符。
+
+## 试背第一张德语示例卡
 
 从小猫首页进入「德语背词」，选择 **Im Büro**，第一张是 *der Entwurf*。回想它的意思，再按一下看「草稿」、搭配 *einen Entwurf prüfen* 和例句。第二组 **Unterwegs** 用来练习换乘和出行。三方阅读入口保留。
 
@@ -27,9 +41,11 @@
 
 ## 自己做词卡
 
-每行六列，用 Tab 分隔，无标题行，UTF-8。依次为单元、正面、翻译、搭配、例句、例句翻译。支持 1–24 个单元、最多 500 张卡，实际容量受编译结果限制。显示字符取决于设备字体。
+1. 复制[多语种模板](examples/multilingual.tsv)或[德语示例](cards.tsv)。每行一张卡，按顺序填写 **单元、单词或短语、翻译、常用搭配、例句、例句翻译**。
+2. 用 UTF-8 保存为 `cards.tsv`，替换项目根目录下的同名文件。用 Tab 分列，不加表头。六列均需填写，单元名相同的卡自动归组。每行最多 1,500 字节，支持 1–24 个单元、最多 500 张卡，实际容量取决于编译结果。
+3. 任选一种方式构建。私人词表请在本地按下方步骤编译。若词表可以公开，可以在自己的公开 fork 里上传并替换 `cards.tsv`，再从 Actions → Community Reader → Run workflow 手动构建，完成后下载 `community-reader`。
 
-编辑 cards.tsv 后需要重新编译。词表会进入固件，**不要把私人词表提交到公开仓库或公开发布对应固件**。进度保存在 TF 卡根目录，以词表摘要前八位命名的 .LOG 和 .POS 文件中。修改词表会使用新进度，旧记录保留。
+**词表会打包进固件。** 请勿把私人词表或无权分发的教材上传到公开仓库，也不要分享包含这些内容的固件。进度保存在 TF 卡根目录，以词表摘要前八位命名的 .LOG 和 .POS 文件中。修改词表会使用新进度，旧记录保留。
 
 ## 从源码构建
 
@@ -42,7 +58,7 @@ git -C upstream checkout --detach 448f4ef38d288565b3e3679262f3a92ae493dffe
 bash build.sh
 ```
 
-输出在 dist/。也可在自己的 fork 中使用 Actions → Community Reader → Run workflow，完成后下载 community-reader。编译环境为 ESP-IDF v5.5.5，镜像大小限制为 4,128,768 字节。新版本会在 Releases 标出适用设备和变化。
+输出在 dist/。编译环境为 ESP-IDF v5.5.5，镜像大小限制为 4,128,768 字节。新版本会在 Releases 标出适用设备和变化。
 
 ## 许可与贡献
 
