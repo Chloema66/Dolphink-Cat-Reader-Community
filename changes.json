@@ -1,0 +1,76 @@
+{
+  "custom_lcd_display.h": [
+    [
+      "    int GetSelectedApp() const { return selected_app_; }\n    bool IsAppSelectorMode() const { return app_selector_mode_; }",
+      "    int GetSelectedApp() const { return selected_app_; }\n    bool IsAppSelectorMode() const { return app_selector_mode_; }\n    bool IsWort() const { return wg_active_.load(); }\n    void OpenWort();\n    void WortKey(int key);"
+    ],
+    [
+      "    static constexpr int APP_COUNT = 4;",
+      "    static constexpr int APP_COUNT = 4;\n    std::atomic<bool> wg_active_{false};\n    int wg_pages_=1;\n    lv_obj_t *wg_tab_=nullptr, *wg_panel_=nullptr, *wg_text_=nullptr, *wg_hint_=nullptr, *wg_status_=nullptr;\n    void RenderWort();\n    lv_obj_t *wg_cats_[5]={};\n    lv_image_dsc_t wg_cat_desc_[5]={};"
+    ]
+  ],
+  "custom_lcd_display.cc": [
+    [
+      "    lv_coord_t sel_box_h = (LV_VER_RES - grid_top - sel_gap * 3) / 2;",
+      "    const lv_coord_t wg_height = 106;\n    lv_coord_t sel_box_h = (LV_VER_RES - grid_top - sel_gap * 4 - wg_height) / 2;"
+    ],
+    [
+      "    UpdateAppSelectorHighlight();\n\n    // 三方阅读选择页：主宫格第 0 项\"三方阅读\"进入后的二级页，\n    // 左右两个应用（微信读书 / 番茄小说），拨轮上下切换、按下进入。",
+      "    lv_obj_add_flag(home_emoji_cut_, LV_OBJ_FLAG_HIDDEN);\n    lv_obj_add_flag(home_emoji_img_, LV_OBJ_FLAG_HIDDEN);\n    for(auto* arc : home_emoji_arcs_) lv_obj_add_flag(arc, LV_OBJ_FLAG_HIDDEN);\n    wg_tab_=lv_label_create(app_selector_container_);\n    lv_obj_set_size(wg_tab_,LV_HOR_RES-2*sel_gap,wg_height);\n    lv_obj_align(wg_tab_,LV_ALIGN_BOTTOM_MID,0,-sel_gap);\n    lv_obj_set_style_text_align(wg_tab_,LV_TEXT_ALIGN_CENTER,0);\n    lv_obj_set_style_pad_top(wg_tab_,(wg_height-text_font->line_height)/2-2,0);\n    lv_obj_set_style_pad_left(wg_tab_,54,0);\n    lv_obj_set_style_border_width(wg_tab_,2,0);\n    lv_obj_set_style_radius(wg_tab_,12,0);\n    lv_label_set_text(wg_tab_,\"德语背词\");\n    for(int i=0;i<5;++i){\n        const int side=i==4?88:128;\n        auto& d=wg_cat_desc_[i];\n        d.header.magic=LV_IMAGE_HEADER_MAGIC;\n        d.header.cf=LV_COLOR_FORMAT_A8;\n        d.header.w=side; d.header.h=side; d.header.stride=side;\n        d.data_size=side*side; d.data=wgcat::masks[i];\n        wg_cats_[i]=lv_image_create(i==4?app_selector_container_:app_boxes_[i]);\n        lv_image_set_src(wg_cats_[i],&d);\n        lv_obj_set_style_image_recolor_opa(wg_cats_[i], LV_OPA_COVER, 0);\n        if(i==4)lv_obj_align(wg_cats_[i],LV_ALIGN_BOTTOM_LEFT,sel_gap+28,-sel_gap-9);\n        else lv_obj_align(wg_cats_[i],LV_ALIGN_CENTER,0,-(text_font->line_height+12)/2);\n    }\n    wg_panel_=lv_obj_create(screen);\n    lv_obj_remove_style_all(wg_panel_);\n    lv_obj_set_size(wg_panel_,LV_HOR_RES,LV_VER_RES);\n    lv_obj_remove_flag(wg_panel_,LV_OBJ_FLAG_SCROLLABLE);\n    lv_obj_set_style_bg_opa(wg_panel_,LV_OPA_COVER,0);\n    lv_obj_set_style_bg_color(wg_panel_,lv_color_white(),0);\n    lv_obj_set_style_text_color(wg_panel_,lv_color_black(),0);\n    wg_status_=lv_label_create(wg_panel_);\n    lv_obj_set_width(wg_status_,LV_HOR_RES-24);\n    lv_obj_set_style_text_align(wg_status_,LV_TEXT_ALIGN_CENTER,0);\n    lv_obj_align(wg_status_,LV_ALIGN_TOP_MID,0,16);\n    wg_text_=lv_label_create(wg_panel_);\n    lv_obj_set_width(wg_text_,LV_HOR_RES-48);\n    lv_label_set_long_mode(wg_text_,LV_LABEL_LONG_WRAP);\n    lv_obj_align(wg_text_,LV_ALIGN_CENTER,0,-8);\n    wg_hint_=lv_label_create(wg_panel_);\n    lv_obj_set_width(wg_hint_,LV_HOR_RES-32);\n    lv_obj_set_style_text_align(wg_hint_,LV_TEXT_ALIGN_CENTER,0);\n    lv_obj_align(wg_hint_,LV_ALIGN_BOTTOM_MID,0,-18);\n    lv_obj_add_flag(wg_panel_,LV_OBJ_FLAG_HIDDEN);\n    UpdateAppSelectorHighlight();\n\n    // 三方阅读选择页：主宫格第 0 项\"三方阅读\"进入后的二级页，\n    // 左右两个应用（微信读书 / 番茄小说），拨轮上下切换、按下进入。"
+    ],
+    [
+      "void CustomEpdDisplay::UpdateAppSelectorHighlight() {",
+      "void CustomEpdDisplay::UpdateAppSelectorHighlight() {\n    for(int i=0;i<5;++i)if(wg_cats_[i])\n        lv_obj_set_style_image_recolor(wg_cats_[i],selected_app_==i?lv_color_white():lv_color_black(),0);\n    if(wg_tab_){\n        lv_obj_set_style_bg_opa(wg_tab_,LV_OPA_COVER,0);\n        lv_obj_set_style_bg_color(wg_tab_,selected_app_==4?lv_color_black():lv_color_white(),0);\n        lv_obj_set_style_text_color(wg_tab_,selected_app_==4?lv_color_white():lv_color_black(),0);\n    }"
+    ],
+    [
+      "void CustomEpdDisplay::ShowAppSelector() {\n    DisplayLockGuard lock(this);\n    if (app_selector_container_ == nullptr)\n        return;",
+      "void CustomEpdDisplay::ShowAppSelector() {\n    DisplayLockGuard lock(this);\n    if (app_selector_container_ == nullptr)\n        return;\n    wg_active_.store(false);\n    if (wg_panel_) lv_obj_add_flag(wg_panel_, LV_OBJ_FLAG_HIDDEN);"
+    ],
+    [
+      "    // 顺时针路径：左上0 → 右上1 → 右下3 → 左下2 → 回左上0\n    static const int cw_order[APP_COUNT] = {0, 1, 3, 2};\n    static const int grid_to_cw[APP_COUNT] = {0, 1, 3, 2};\n    int cw_idx = grid_to_cw[selected_app_];\n    cw_idx = (cw_idx + 1) % APP_COUNT;\n    selected_app_ = cw_order[cw_idx];",
+      "    static constexpr int route[] = {1,3,4,2,0};\n    selected_app_ = route[selected_app_];"
+    ],
+    [
+      "    // 逆时针顺序：0→2→3→1→0\n    static const int cw_order[APP_COUNT] = {0, 1, 3, 2};\n    static const int grid_to_cw[APP_COUNT] = {0, 1, 3, 2};\n    int cw_idx = grid_to_cw[selected_app_];\n    cw_idx = (cw_idx + APP_COUNT - 1) % APP_COUNT;\n    selected_app_ = cw_order[cw_idx];",
+      "    static constexpr int route[] = {4,0,3,1,2};\n    selected_app_ = route[selected_app_];"
+    ],
+    [
+      "#include \"custom_lcd_display.h\"",
+      "#include \"custom_lcd_display.h\"\n#include \"wort_cats.hpp\""
+    ],
+    [
+      "    const lv_coord_t grid_top = sel_top_bar_h + home_h;",
+      "    lv_obj_add_flag(home_almanac_label_,LV_OBJ_FLAG_HIDDEN);\n    const lv_coord_t grid_top = sel_top_bar_h + home_h - home_almanac_h;"
+    ],
+    [
+      "    const char* app_names[APP_COUNT] = {\"三方\\n阅读\", \"AI\\n对话\", \"AI\\n录音\", \"电子书\"};",
+      "    const char* app_names[APP_COUNT] = {\"三方阅读\", \"AI 对话\", \"AI 录音\", \"电子书\"};"
+    ],
+    [
+      "        lv_obj_align(app_labels_[i], LV_ALIGN_CENTER, 0, 0);",
+      "        lv_obj_align(app_labels_[i], LV_ALIGN_BOTTOM_MID, 0, -9);"
+    ]
+  ],
+  "waveshare-s3-epaper-3.97.cc": [
+    [
+      "            // 待办页：BOOT 单击 = 退出会话关闭通道（与首页一致），停留待办页；\n            // 下一轮长按重新开通道（Connecting → 提示音 → 聆听）；双击退出待办页",
+      "            if (display_->IsWort()) {\n                Application::GetInstance().Schedule([this]() { display_->WortKey(3); });\n                return;\n            }\n            // 待办页：BOOT 单击 = 退出会话关闭通道（与首页一致），停留待办页；\n            // 下一轮长按重新开通道（Connecting → 提示音 → 聆听）；双击退出待办页"
+    ],
+    [
+      "            // 待办页：选中上移\n            if (display_->IsTodoMode()) {",
+      "            if (display_->IsWort()) {\n                Application::GetInstance().Schedule([this]() { display_->WortKey(0); });\n                return;\n            }\n            // 待办页：选中上移\n            if (display_->IsTodoMode()) {"
+    ],
+    [
+      "            // 待办页：选中下移\n            if (display_->IsTodoMode()) {",
+      "            if (display_->IsWort()) {\n                Application::GetInstance().Schedule([this]() { display_->WortKey(2); });\n                return;\n            }\n            // 待办页：选中下移\n            if (display_->IsTodoMode()) {"
+    ],
+    [
+      "            // 待办页：拨轮按下 = 标记完成当前选中项（列表移除 + 离线入队/联网上报）\n            if (display_->IsTodoMode()) {",
+      "            if (display_->IsWort()) {\n                Application::GetInstance().Schedule([this]() { display_->WortKey(1); });\n                return;\n            }\n            // 待办页：拨轮按下 = 标记完成当前选中项（列表移除 + 离线入队/联网上报）\n            if (display_->IsTodoMode()) {"
+    ],
+    [
+      "                int app_idx = display_->GetSelectedApp();\n                if (app_idx == 1) {",
+      "                int app_idx = display_->GetSelectedApp();\n                if (app_idx == 4) {\n                    Application::GetInstance().Schedule([this]() { display_->OpenWort(); });\n                } else if (app_idx == 1) {"
+    ]
+  ]
+}

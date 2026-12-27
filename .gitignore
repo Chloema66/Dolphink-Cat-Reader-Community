@@ -1,0 +1,12 @@
+upstream/
+build/
+*.bin
+*.zip
+*.LOG
+*.POS
+.env*
+__pycache__/
+src/wort_index.hpp
+cat.patch
+dist/
+.DS_Store
