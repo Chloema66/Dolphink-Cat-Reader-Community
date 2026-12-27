@@ -141,7 +141,7 @@ struct Session {
         if(!error.empty())return error;
         if(r.unit<0){
             auto p=progress(now);
-            std::string text=std::string("德语背词\n")+titles[r.cursor]+
+            std::string text=std::string("每日单词\n")+titles[r.cursor]+
                 "\n\n已学 "+std::to_string(p.seen())+"/"+std::to_string(p.fresh+p.seen())+
                 "   新词 "+std::to_string(p.fresh)+
                 "\n会 "+std::to_string(p.known)+"   不会 "+std::to_string(p.missed)+
