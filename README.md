@@ -8,6 +8,25 @@
 
 **非官方开发预览** · Waveshare ESP32-S3-ePaper-3.97 竖屏 Dolphink Reader · [下载固件与版本说明](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/releases) · [反馈问题](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/issues)
 
+## 接下来想做什么？
+
+我学德语时经常遇到一个问题。看到 *der Entwurf* 和「草稿」放在一起，觉得自己会了。可真要跟同事说「我下午把草稿发给你」，那个词又想不起来了。
+
+所以第一版先把答案藏起来。接下来，我想让这只小猫陪大家从「想起一个词」走到「开口说一句话」。
+
+| 计划 | 想在阅读器上怎么用 | 进展 |
+| --- | --- | --- |
+| 词卡界面优化 | 自选字号，长单词尽量不断开，翻页时让例句和译文留在一起 | 优先改进 |
+| 自定义词库 | 用 USB 导入词表，切换不同语言或考试词库，各自保留进度，换词不用重新编译 | 计划中 |
+| 单词与例句朗读（TTS） | 按一下听单词，再听整句。想多练几次时，可以慢速重播 | 待验证多语种发音和离线播放 |
+| AI 语音练习 | 尝试接入阅读器已有的 AI 语音对话。用刚背的词说一句话，让小猫帮你换个更自然的说法 | 待验证语音接口和联网需求 |
+
+这些功能还没有发布。基础背词会继续支持离线使用。语音功能计划由你主动开启，涉及联网、数据发送或费用的部分会在使用前说明。
+
+**你最想先用哪一个？** [告诉我你在学的语言和使用场景](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/issues/new?title=%E5%8A%9F%E8%83%BD%E5%BB%BA%E8%AE%AE%20%C2%B7%20&body=%E6%88%91%E5%9C%A8%E5%AD%A6%E7%9A%84%E8%AF%AD%E8%A8%80%EF%BC%9A%0A%E6%9C%80%E6%83%B3%E5%85%88%E7%94%A8%E7%9A%84%E5%8A%9F%E8%83%BD%EF%BC%9A%0A%E6%88%91%E4%BC%9A%E5%9C%A8%E4%BB%80%E4%B9%88%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%94%A8%E5%AE%83%EF%BC%9A)，也可以在[已有建议](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/issues)下点 👍。
+
+喜欢这只小猫，欢迎给项目点一颗 **Star**。想收到新版固件通知，可以在仓库顶部选择 **Watch → Custom → Releases**。
+
 ## 可以用自己的词表吗？
 
 可以。**当前版本需要把词表编译进固件，暂不支持直接向阅读器上传词表。** [下载的预览版](https://github.com/Chloema66/Dolphink-Cat-Reader-Community/releases)内置 12 张德语示例卡，界面为中文，首页入口仍叫「德语背词」。
