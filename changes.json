@@ -10,6 +10,7 @@
     ]
   ],
   "custom_lcd_display.cc": [
+    ["    lv_label_set_text(home_weather_label_, \"杭州 · 多云 18°C\");", "    lv_label_set_text(home_weather_label_, \"天气暂不可用\");"],
     [
       "    lv_coord_t sel_box_h = (LV_VER_RES - grid_top - sel_gap * 3) / 2;",
       "    const lv_coord_t wg_height = 106;\n    lv_coord_t sel_box_h = (LV_VER_RES - grid_top - sel_gap * 4 - wg_height) / 2;"

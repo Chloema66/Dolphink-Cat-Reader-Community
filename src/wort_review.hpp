@@ -14,7 +14,11 @@ struct Review {
   int current = -1;
   bool back = false;
 
-  // Call on entry and on wake. Time in UTC seconds from a validated RTC.
+  static int64_t interval(int level){
+    static constexpr int days[]={1,3,7,14,30,60};
+    return level ? days[level-1]*86400LL : 600;
+  }
+  // Scheduling time may be approximate after offline cold boot.
   void select(int64_t now) {
     if (unit<0 || current >= 0) return;
     int fresh = -1;
@@ -42,14 +46,12 @@ struct Review {
     if (key==Key::Confirm) { back=true; return true; }
     // Down grades a familiar card on either side. Only the back accepts Up.
     if (key!=Key::Down && !(back && key==Key::Up)) return false;
-    static constexpr int days[]={1,3,7,14,30,60};
     Record next;
-    if (key==Key::Up) next.due=now+600;
-    else {
+    if (key==Key::Down) {
       auto old=records[current].level;
       next.level=old<6?old+1:6;
-      next.due=now+days[next.level-1]*86400;
     }
+    next.due=now+interval(next.level);
     if (!save(current,next)) return false;
     records[current]=next;
     current=-1;

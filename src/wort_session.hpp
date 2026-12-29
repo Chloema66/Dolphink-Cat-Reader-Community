@@ -41,11 +41,23 @@ struct Session {
     std::string front,answer,error;
     bool ready=false;
     static constexpr auto logpath=WORT_DIR CAT_DECK ".LOG";
+    // Lower bound for an empty deck: revision date 2026-12-29 UTC.
+    // Never change the device clock. Unpowered time cannot be inferred.
+    int64_t anchor=1798502400;
+    mutable bool ticking=false;
+    mutable int64_t origin=0;
+    static bool approximate(int64_t raw){return raw<1704067200;}
+    int64_t scheduleTime(int64_t raw) const{
+        if(!approximate(raw))return raw;
+        if(!ticking){origin=raw;ticking=true;}
+        return anchor+(raw>origin?raw-origin:0);
+    }
     struct Progress {
         int fresh=0, known=0, missed=0, due=0;
         int seen() const {return known+missed;}
     };
     Progress progress(int64_t now) const{
+        now=scheduleTime(now);
         Progress p;
         for(int i=0;i<count;++i)if(r.includes(i,r.cursor)){
             auto rec=r.records[i];
@@ -83,6 +95,8 @@ struct Session {
                end!='\n'||id<0||id>=count||level<0||level>6||due<1||due>9999999999LL){
                 ok=false;break;
             }
+            const auto graded=due-Review::interval(level);
+            if(graded>anchor)anchor=graded;
             last=id;
             r.records[id]={due,static_cast<uint8_t>(level)};
         }
@@ -118,13 +132,13 @@ struct Session {
     }
     void update(int64_t now){
         if(!ready||r.unit<0||r.current>=0)return;
-        r.select(now);
+        r.select(scheduleTime(now));
         if(r.current>=0&&!read(r.current))fail("词库读取失败，请检查 TF 卡");
     }
     bool key(Key k,int64_t now){
         if(k==Key::Back&&(!ready||r.unit<0))return false;
         if(!ready)return true;
-        if(k!=Key::Back&&now<1704067200){error="请先校准系统时间";return true;}
+        now=scheduleTime(now);
         error.clear();
         int before=r.current;
         if(r.press(k,now,[this](int id,Record n){
@@ -148,6 +162,7 @@ struct Session {
                 "\n到期复习 "+std::to_string(p.due);
             if(last<count&&r.includes(last,r.cursor))
                 text+="\n\n上次 "+lastWord+(r.records[last].level?"  会":"  不会");
+            if(approximate(now))text+="\n离线估时";
             return text;
         }
         if(r.current<0)return "本轮完成\n按下返回单元";
